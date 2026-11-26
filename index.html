@@ -1725,6 +1725,9 @@ async function settleOneBet(betRef, bet, period, winningNumber, betKey) {
         }
 
         if (statusNow !== 'WIN' || !isWin || winAmount <= 0) {
+            if (statusNow === 'LOSS' && didSettleNow) {
+                try{window.parent.postMessage({type:"settled",game:"WinGo",bet:Number(bet.amount)||0,win:0,period:String(period||bet.period||""),pick:String(bet.pick||""),resultNumber:Number.isFinite(resultNumber)?resultNumber:Number(bet.resultNumber),status:"LOSS",timestamp:Number(bet.settledAt)||Date.now()},"*");}catch(e){}
+            }
             if (statusNow === 'LOSS' && bet.balanceCredited !== true) {
                 await betRef.update({balanceCredited:true});
             }
@@ -1770,6 +1773,7 @@ async function settleOneBet(betRef, bet, period, winningNumber, betKey) {
             if (creditConfirmed) await betRef.update({balanceCredited:true, payoutCreditedAt:Date.now(), settlementVersion:3});
         }
 
+        if(didSettleNow){try{window.parent.postMessage({type:"settled",game:"WinGo",bet:Number(bet.amount)||0,win:Number(winAmount)||0,period:String(period||bet.period||""),pick:String(bet.pick||""),resultNumber:Number.isFinite(resultNumber)?resultNumber:Number(bet.resultNumber),status:"WIN",timestamp:Number(bet.settledAt)||Date.now()},"*");}catch(e){}}
         return {
             isWin:true,
             amount:winAmount,
@@ -1915,8 +1919,9 @@ function confirmBet() {
                 time:Date.now()  
             };  
   
-            db.ref(`userBets/${userPhone}/${currentMode}`).push(betRecord)  
-                .then(() => {  
+            db.ref(`userBets/${userPhone}/${currentMode}`).push(betRecord)
+                .then(() => {
+                    try{window.parent.postMessage({type:"bet",game:"WinGo",bet:Number(total)||0,period:String(currentPeriod||""),pick:String(tempBetPick||""),mode:String(currentMode||""),timestamp:Date.now()},"*");}catch(e){}  
                     // Refresh the visible list immediately; the Firebase listener also keeps it live.  
                     loadMyHistory();  
                     showToast();  
