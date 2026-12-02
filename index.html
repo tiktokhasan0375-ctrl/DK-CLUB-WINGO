@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>  <html lang="en">  
 <head>  
 <meta charset="UTF-8">  
@@ -951,6 +952,156 @@ body {
 
 
 
+
+<style id="wingo-video-reference-finish">
+/* Video-style Win Go result and countdown panel */
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden {
+    background:linear-gradient(145deg,#17121d 0%,#08070d 100%)!important;
+    border:1px solid rgba(226,29,91,.65)!important;border-radius:15px!important;
+    box-shadow:0 5px 18px rgba(20,5,18,.22),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden:before {
+    content:"";position:absolute;inset:0 0 auto;height:3px;
+    background:linear-gradient(90deg,#ff315d,#9b35ff,#ff315d);pointer-events:none;
+}
+.gradient-main.mx-4 #display-mode-label{color:#ffb4ca!important;letter-spacing:1.1px!important}
+.gradient-main.mx-4 .latest-results-label{color:#f7dce8!important;font-size:9px!important;letter-spacing:.9px!important}
+.latest-results {
+    display:flex!important;align-items:center!important;gap:5px!important;min-height:30px;
+    padding:4px 7px!important;margin-top:5px!important;width:max-content;max-width:100%;
+    border:1px solid rgba(255,255,255,.12)!important;border-radius:20px!important;
+    background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.035))!important;
+}
+.latest-results .result-dot {
+    width:25px!important;height:25px!important;min-width:25px!important;flex:0 0 25px!important;
+    border-radius:50%!important;overflow:hidden!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;background:#fff!important;
+    border:1.5px solid rgba(255,255,255,.9)!important;
+    box-shadow:0 2px 7px rgba(0,0,0,.4),inset 0 1px 2px #fff!important;
+}
+.latest-results .result-dot img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+.timer-panel {
+    min-width:112px!important;padding:8px 8px 7px!important;
+    background:linear-gradient(145deg,#211523,#09080e)!important;
+    border:1px solid rgba(255,75,126,.42)!important;border-radius:11px!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px #0007!important;
+}
+.timer-heading{color:#ffc1d4!important;font-size:8px!important;font-weight:900!important;letter-spacing:1px!important}
+#timer-display {
+    display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;
+    color:#fff!important;font-size:25px!important;font-weight:1000!important;letter-spacing:1px!important;
+    text-shadow:0 0 9px rgba(255,48,111,.35)!important;font-variant-numeric:tabular-nums!important;
+}
+#timer-display span {
+    min-width:25px!important;height:31px!important;padding:0 3px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    border-radius:5px!important;background:linear-gradient(180deg,#fff 0%,#f1eaf0 100%)!important;
+    border:1px solid #e6cbd8!important;color:#17101a!important;
+    box-shadow:inset 0 1px 0 #fff,0 2px 5px #0006!important;
+}
+.game-period-strip{justify-content:flex-end!important;gap:4px!important;margin-top:5px!important}
+.game-period-strip .period-caption{color:#f5bfd0!important;font-size:8px!important;font-weight:800!important}
+.game-period-strip #current-period {
+    color:#fff!important;background:rgba(255,255,255,.08)!important;
+    border:1px solid rgba(255,255,255,.17)!important;border-radius:5px!important;
+    padding:3px 5px!important;font-size:9px!important;font-family:ui-monospace,monospace!important;
+}
+
+/* Glossy 3D sheen on the Green / Violet / Red and Big / Small controls */
+.betting-area .bet-btn:not(.number-image-btn) {
+    position:relative!important;overflow:hidden!important;
+    border:1px solid rgba(255,255,255,.55)!important;
+    box-shadow:0 4px 0 rgba(40,10,30,.22),0 7px 13px rgba(20,10,25,.18),inset 0 1px 0 rgba(255,255,255,.65)!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.25)!important;
+    transition:filter .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+.betting-area .bet-btn:not(.number-image-btn):after {
+    content:"";position:absolute;left:5%;top:0;width:90%;height:48%;border-radius:0 0 55% 55%;
+    background:linear-gradient(180deg,rgba(255,255,255,.48),rgba(255,255,255,0));pointer-events:none;
+}
+.betting-area .bet-btn[onclick*="Violet"] {
+    background:linear-gradient(145deg,#c084fc 0%,#9333ea 48%,#6b21a8 100%)!important;
+    box-shadow:0 4px 0 #4c167d,0 7px 14px rgba(107,33,168,.32),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+.betting-area .bet-btn[onclick*="Red"] {
+    background:linear-gradient(145deg,#ff718b 0%,#f02355 48%,#a90e39 100%)!important;
+    box-shadow:0 4px 0 #8f1035,0 7px 14px rgba(220,25,75,.3),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+.betting-area .bet-btn[onclick*="Green"] {
+    background:linear-gradient(145deg,#54e6a1 0%,#0ca968 52%,#087547 100%)!important;
+    box-shadow:0 4px 0 #075b39,0 7px 14px rgba(12,169,104,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+.betting-area .bet-btn:active{transform:translateY(2px)!important;filter:brightness(1.08)!important}
+@media(max-width:380px){
+    .latest-results{gap:4px!important;padding:3px 5px!important}
+    .latest-results .result-dot{width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important}
+    .timer-panel{min-width:100px!important;padding:6px 5px!important}
+    #timer-display{font-size:22px!important;gap:2px!important}
+    #timer-display span{min-width:21px!important;height:27px!important}
+}
+</style>
+
+
+<style id="win-go-result-ball-roll-update">
+/* Result balls use the exact same 0-9 artwork as the selectable number balls. */
+.gradient-main.mx-4 .latest-results {
+  display:flex!important; align-items:center!important; justify-content:flex-start!important;
+  gap:5px!important; min-height:30px!important; width:max-content!important;
+  max-width:100%!important; overflow:hidden!important; flex-wrap:nowrap!important;
+  padding:3px 6px!important; border-radius:18px!important;
+}
+.gradient-main.mx-4 .latest-results .result-dot {
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  width:25px!important; height:25px!important; min-width:25px!important;
+  flex:0 0 25px!important; border-radius:50%!important; overflow:hidden!important;
+  padding:0!important; background:transparent!important; border:0!important;
+  box-shadow:none!important; transition:transform .12s ease!important;
+}
+.gradient-main.mx-4 .latest-results .result-dot img {
+  display:block!important; width:100%!important; height:100%!important;
+  object-fit:contain!important; max-width:none!important; max-height:none!important;
+}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot {
+  animation:winGoBallRoll .16s linear infinite alternate;
+}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot:nth-child(even) {
+  animation-direction:alternate-reverse;
+}
+.gradient-main.mx-4 #latest-results.result-revealed .result-dot {
+  animation:winGoBallReveal .32s ease-out both;
+}
+@keyframes winGoBallRoll {
+  from { transform:translateY(-3px) rotate(-12deg) scale(.94); filter:brightness(.9); }
+  to { transform:translateY(3px) rotate(12deg) scale(1.04); filter:brightness(1.08); }
+}
+@keyframes winGoBallReveal {
+  0% { transform:scale(.72); opacity:.55; }
+  70% { transform:scale(1.12); opacity:1; }
+  100% { transform:scale(1); opacity:1; }
+}
+@media(max-width:380px) {
+  .gradient-main.mx-4 .latest-results { gap:3px!important; padding:3px 4px!important; }
+  .gradient-main.mx-4 .latest-results .result-dot { width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gradient-main.mx-4 #latest-results.result-rolling .result-dot,
+  .gradient-main.mx-4 #latest-results.result-revealed .result-dot { animation:none!important; }
+}
+</style>
+
+
+<style id="countdown-sound-and-result-balls">
+.timer-control-row{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.countdown-sound-toggle{width:27px;height:27px;min-width:27px;border:1px solid rgba(255,255,255,.55);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff;font-size:13px;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.18);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.countdown-sound-toggle:active{transform:scale(.94)}
+.header-audio-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:#fff}
+.header-audio-tools>button:not(.countdown-sound-toggle){width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:transparent;border:0;font-size:19px}
+.header-countdown-sound-toggle{width:30px;height:30px;min-width:30px;font-size:15px;background:rgba(255,255,255,.18)}
+.latest-results{display:flex;align-items:center;justify-content:flex-start;gap:4px}
+.latest-results .result-dot{width:25px;height:25px;min-width:25px;flex:0 0 25px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.latest-results .result-dot img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:380px){.timer-control-row{gap:4px}.countdown-sound-toggle{width:24px;height:24px;min-width:24px;font-size:11px}.latest-results .result-dot{width:22px;height:22px;min-width:22px;flex-basis:22px}}
+</style>
 </head>  <body class="pb-24">  <div id="toast-msg">successfully!</div>  <div class="gradient-main p-5 rounded-b-[40px] shadow-lg">  
     <div class="flex justify-between items-center mb-6 text-white px-2">  <button onclick="window.history.back()">  
         <i class="fa-solid fa-chevron-left text-lg"></i>  
@@ -967,9 +1118,12 @@ body {
         <div class="brand-line"></div>  
     </div>  
 
-    <button>  
-        <i class="fa-solid fa-headphones-simple"></i>  
-    </button>  
+    <div class="header-audio-tools">
+        <button type="button" id="countdown-sound-toggle" class="countdown-sound-toggle header-countdown-sound-toggle" aria-label="Turn countdown sound off" aria-pressed="true" title="Sound on">🔊</button>
+        <button type="button" aria-label="Customer support">
+            <i class="fa-solid fa-headphones-simple"></i>
+        </button>
+    </div>
 </div>  
 
 <div class="bg-white rounded-[30px] p-6 shadow-2xl text-center">  
@@ -1018,12 +1172,14 @@ body {
             <p class="latest-results-label">Last 5 results</p>  
             <div id="latest-results" class="latest-results" aria-label="Latest five results">  
                 <span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span>  
-            </div>  
+            </div>
+            <div class="game-period-strip"><span class="period-caption">Period</span><span id="current-period">Loading...</span></div>
         </div>  
         <div class="text-right z-10 border-l border-white/20 pl-4 shrink-0 timer-panel">  
             <p class="timer-heading">TIME REMAINING</p>  
-            <div class="font-mono text-3xl font-black text-white" id="timer-display"><span id="timer-min">00</span>:<span id="timer-sec">00</span></div>  
-            <div class="game-period-strip"><span class="period-caption">Period</span><span id="current-period">Loading...</span></div>  
+            <div class="timer-control-row">
+                <div class="font-mono text-3xl font-black text-white" id="timer-display"><span id="timer-min">00</span>:<span id="timer-sec">00</span></div>
+            </div>
         </div>  
     </div>  
 </div>  <div class="relative p-4 mt-2">  
@@ -1295,7 +1451,7 @@ let tempBetPick = "";
 let historyRef = null;  
 let lastReconcileAt = 0;  
 let fetchInProgress = false;  
-let reconcileInProgress = false;  
+const reconcileInProgress = new Set();  
   
 const apiUrls = {  
     '30s':'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json',  
@@ -1304,8 +1460,114 @@ const apiUrls = {
     '5m':'https://draw.ar-lottery01.com/WinGo/WinGo_5M/GetHistoryIssuePage.json'  
 };  
   
-const modeSeconds = {'30s':30,'1m':60,'3m':180,'5m':300};  
-  
+const modeSeconds = {'30s':30,'1m':60,'3m':180,'5m':300};
+
+// Play the supplied MP4 sound once when a round enters its final five seconds.
+const countdownSound = new Audio('https://videotourl.com/videos/1796181184422-60c6b4d2-7c4f-4efb-9497-fd815d4ab592.mp4');
+countdownSound.preload = 'auto';
+countdownSound.volume = 1;
+countdownSound.playsInline = true;
+let countdownSoundEnabled = true;
+let countdownSoundUnlocked = false;
+let countdownSoundPending = false;
+let lastCountdownSoundRound = null;
+
+function updateCountdownSoundButton() {
+    const button = document.getElementById('countdown-sound-toggle');
+    if (!button) return;
+    button.textContent = countdownSoundEnabled ? '🔊' : '🔇';
+    button.setAttribute('aria-pressed', countdownSoundEnabled ? 'true' : 'false');
+    button.setAttribute('aria-label', countdownSoundEnabled ? 'Turn countdown sound off' : 'Turn countdown sound on');
+    button.title = countdownSoundEnabled ? 'Sound on' : 'Sound off';
+}
+
+function playCountdownSound() {
+    if (!countdownSoundEnabled) return;
+    if (!countdownSoundUnlocked) {
+        countdownSoundPending = true;
+        return;
+    }
+    try {
+        countdownSound.pause();
+        // Setting currentTime before media metadata loads can throw on some phones.
+        if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
+        const playback = countdownSound.play();
+        if (playback && typeof playback.catch === 'function') {
+            playback.catch(error => {
+                countdownSoundPending = true;
+                console.warn('Countdown sound could not play:', error);
+            });
+        }
+    } catch (error) {
+        countdownSoundPending = true;
+        console.warn('Countdown sound could not play:', error);
+    }
+}
+
+function unlockCountdownSound() {
+    if (countdownSoundUnlocked || !countdownSoundEnabled) return;
+    // A real user tap unlocks audio playback on mobile browsers.
+    countdownSound.muted = true;
+    const playback = countdownSound.play();
+    if (playback && typeof playback.then === 'function') {
+        playback.then(() => {
+            countdownSound.pause();
+            if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
+            countdownSound.muted = false;
+            countdownSoundUnlocked = true;
+            if (countdownSoundPending) {
+                countdownSoundPending = false;
+                playCountdownSound();
+            }
+        }).catch(() => {
+            countdownSound.muted = false;
+            // Keep listening; a later tap may successfully unlock playback.
+        });
+    } else {
+        countdownSound.pause();
+        countdownSound.muted = false;
+        countdownSoundUnlocked = true;
+    }
+}
+
+document.addEventListener('pointerdown', unlockCountdownSound, {passive:true});
+document.addEventListener('touchend', unlockCountdownSound, {passive:true});
+
+function toggleCountdownSound() {
+    countdownSoundEnabled = !countdownSoundEnabled;
+    if (!countdownSoundEnabled) {
+        countdownSoundPending = false;
+        countdownSound.pause();
+    } else if (!countdownSoundUnlocked) {
+        unlockCountdownSound();
+    }
+    updateCountdownSoundButton();
+}
+
+function updateGameClock() {
+    const duration = modeSeconds[currentMode] || 30;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const timeLeft = duration - (nowSeconds % duration);
+    const roundKey = Math.floor(nowSeconds / duration);
+    if (timeLeft <= 5 && timeLeft > 0 && lastCountdownSoundRound !== roundKey) {
+        lastCountdownSoundRound = roundKey;
+        playCountdownSound();
+    }
+    const minNode = document.getElementById('timer-min');
+    const secNode = document.getElementById('timer-sec');
+    if (minNode) minNode.textContent = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    if (secNode) secNode.textContent = String(timeLeft % 60).padStart(2,'0');
+    const lock = document.getElementById('bet-lock-overlay');
+    if (lock) {
+        if (timeLeft <= 5) {
+            lock.style.display = 'flex';
+            const count = document.getElementById('lock-count-num');
+            if (count) count.textContent = String(timeLeft);
+            if (timeLeft === 1) closePopups();
+        } else lock.style.display = 'none';
+    }
+}
+
 async function fetchExternalData() {  
     if (fetchInProgress) return;  
     fetchInProgress = true;  
@@ -1327,18 +1589,7 @@ async function fetchExternalData() {
             }  
             lastFetchedPeriod = latest.issueNumber;  
   
-            const now = new Date();  
-            const secondsToday = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();  
-            const duration = modeSeconds[currentMode];  
-            const timeLeft = duration - (secondsToday % duration);  
-            document.getElementById('timer-sec').innerText = String(timeLeft % 60).padStart(2,'0');  
-            document.getElementById('timer-min').innerText = String(Math.floor(timeLeft / 60)).padStart(2,'0');  
-            const lock = document.getElementById('bet-lock-overlay');  
-            if (timeLeft <= 5) {  
-                lock.style.display = 'flex';  
-                document.getElementById('lock-count-num').innerText = timeLeft;  
-                if (timeLeft === 1) closePopups();  
-            } else lock.style.display = 'none';  
+            updateGameClock();  
   
             historyData = list.map(item => ({  
                 period:item.issueNumber,  
@@ -1362,18 +1613,66 @@ async function fetchExternalData() {
     }  
 }  
   
-function renderLatestResults() {  
-    const box = document.getElementById('latest-results');  
-    if (!box) return;  
-    const imageSources = Array.from(document.querySelectorAll('.number-image-btn img')).map(img => img.src);  
-    box.innerHTML = historyData.slice(0,5).map(item => {  
-        const color = item.color && item.color[0] ? item.color[0] : '#b88a3b';  
-        const image = imageSources[item.num];  
-        return image  
-            ? `<span class="result-dot" title="${item.num}"><img src="${image}" alt="${item.num}" loading="eager"></span>`  
-            : `<span class="result-dot" style="color:${color}">${item.num}</span>`;  
-    }).join('');  
-    if (!historyData.length) box.innerHTML = '<span class="result-dot">-</span>'.repeat(5);  
+let __lastRenderedResultPeriod = null;
+let __resultRollInterval = null;
+let __resultRollTimeout = null;
+
+function renderLatestResults() {
+    const box = document.getElementById('latest-results');
+    if (!box) return;
+    const imageSources = Array.from(document.querySelectorAll('.number-image-btn img')).map(img => img.currentSrc || img.src);
+    const results = historyData.slice(0, 5);
+    if (!results.length) {
+        box.innerHTML = '<span class="result-dot">-</span>'.repeat(5);
+        return;
+    }
+
+    const latestPeriod = String(results[0].period || '');
+    const makeBall = (item, index) => {
+        const n = Number(item.num);
+        const image = imageSources[n];
+        const color = item.color && item.color[0] ? item.color[0] : '#b88a3b';
+        return image
+            ? `<span class="result-dot" title="${n}"><img src="${image}" alt="${n}" loading="eager" decoding="async"></span>`
+            : `<span class="result-dot" title="${n}" style="color:${color}">${n}</span>`;
+    };
+
+    // Initial page load is static. Only a newly arrived period triggers the rolling-ball reveal.
+    if (__lastRenderedResultPeriod === null) {
+        __lastRenderedResultPeriod = latestPeriod;
+        box.innerHTML = results.map(makeBall).join('');
+        return;
+    }
+    if (latestPeriod === __lastRenderedResultPeriod) return;
+    __lastRenderedResultPeriod = latestPeriod;
+
+    clearInterval(__resultRollInterval);
+    clearTimeout(__resultRollTimeout);
+    box.classList.add('result-rolling');
+    let tick = 0;
+    const slots = Math.max(5, results.length);
+    const renderRandomBalls = () => {
+        box.innerHTML = Array.from({length: slots}, (_, i) => {
+            const n = Math.floor(Math.random() * 10);
+            const image = imageSources[n];
+            return image
+                ? `<span class="result-dot rolling-ball"><img src="${image}" alt="${n}" loading="eager"></span>`
+                : `<span class="result-dot rolling-ball">${n}</span>`;
+        }).join('');
+    };
+    renderRandomBalls();
+    __resultRollInterval = setInterval(() => {
+        tick++;
+        renderRandomBalls();
+        if (tick >= 18) {
+            clearInterval(__resultRollInterval);
+            __resultRollInterval = null;
+            box.innerHTML = results.map(makeBall).join('');
+            box.classList.remove('result-rolling');
+            box.classList.add('result-revealed');
+            __resultRollTimeout = setTimeout(() => box.classList.remove('result-revealed'), 550);
+        }
+    }, 75);
 }  
   
   
@@ -1609,8 +1908,9 @@ function loadMyHistory() {
 }  
   
 function reconcilePendingBets(resultList) {  
-    if (userPhone === "Guest" || !Array.isArray(resultList) || !resultList.length || reconcileInProgress) return;  
-    const modeAtCheck = currentMode;  
+    if (userPhone === "Guest" || !Array.isArray(resultList) || !resultList.length) return;  
+    const modeAtCheck = currentMode;
+    if (reconcileInProgress.has(modeAtCheck)) return;  
     const resultByPeriod = new Map();  
     resultList.forEach(item => {  
         if (item && item.issueNumber != null && item.number != null) {  
@@ -1618,7 +1918,7 @@ function reconcilePendingBets(resultList) {
         }  
     });  
   
-    reconcileInProgress = true;  
+    reconcileInProgress.add(modeAtCheck);  
     db.ref(`userBets/${userPhone}/${modeAtCheck}`).once('value')  
       .then(async snapshot => {  
         if (!snapshot.exists()) return;  
@@ -1649,7 +1949,7 @@ function reconcilePendingBets(resultList) {
         await Promise.all(jobs);  
       })  
       .catch(error => console.error('Bet settlement check failed:', error))  
-      .finally(() => { reconcileInProgress = false; });  
+      .finally(() => { reconcileInProgress.delete(modeAtCheck); });  
 }  
   
 async function settleOneBet(betRef, bet, period, winningNumber, betKey) {
@@ -1662,9 +1962,9 @@ async function settleOneBet(betRef, bet, period, winningNumber, betKey) {
     // Use one shared rule set for new and previously saved bets.
     const getBetOutcome = (pickValue, numberValue) => {
         const n = Number(numberValue);
-        const pick = String(pickValue ?? '').trim().toUpperCase().replace(/[\\s_-]+/g, '');
+        const pick = String(pickValue ?? '').trim().toUpperCase().replace(/[\s_-]+/g, '');
         if (!Number.isInteger(n) || n < 0 || n > 9) return null;
-        if (/^\\d$/.test(pick)) return {win:Number(pick) === n, rate:9};
+        if (/^\d$/.test(pick)) return {win:Number(pick) === n, rate:9};
         if (pick === 'BIG') return {win:n >= 5, rate:1.96};
         if (pick === 'SMALL') return {win:n <= 4, rate:1.96};
         if (pick === 'GREEN') return {win:[1,3,5,7,9].includes(n), rate:[1,3,7,9].includes(n) ? 1.96 : 1.5};
@@ -1999,6 +2299,9 @@ function switchTab(t) {
 }  
   
 window.onload = () => {  
+    const soundToggle = document.getElementById('countdown-sound-toggle');
+    if (soundToggle) soundToggle.addEventListener('click', toggleCountdownSound);
+    updateCountdownSoundButton();
     const urlParams = new URLSearchParams(window.location.search);  
     userPhone = urlParams.get('user')||localStorage.getItem('userPhone')||"Guest";  
   
@@ -2012,7 +2315,9 @@ window.onload = () => {
     }  
   
     fetchExternalData();
-loadHistoryPage(1);  
+    loadHistoryPage(1);
+    updateGameClock();
+    setInterval(updateGameClock,250);
     setInterval(fetchExternalData,2000);  
 };  
 </script>  
@@ -2498,3 +2803,36 @@ loadHistoryPage(1);
 }
 </style>
 
+
+
+<style id="video-layout-request-only">
+/* Match the reference: last five results and period on the left, timer on the right. */
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden > .flex.justify-between.items-center.gap-3{
+  align-items:center!important;
+}
+.gradient-main.mx-4 .game-period-strip{
+  justify-content:flex-start!important;
+  margin-top:7px!important;
+  flex-wrap:nowrap!important;
+}
+.gradient-main.mx-4 .game-period-strip #current-period{
+  text-align:left!important;
+  max-width:100%!important;
+}
+.gradient-main.mx-4 .timer-panel{
+  border-left:1px solid rgba(255,255,255,.18)!important;
+  padding-left:10px!important;
+  min-width:108px!important;
+  background:linear-gradient(145deg,#211523,#09080e)!important;
+}
+.gradient-main.mx-4 #timer-display span{
+  background:#fff!important;
+  color:#17101a!important;
+  border:1px solid #e6cbd8!important;
+  box-shadow:0 2px 5px #0006!important;
+}
+@media(max-width:380px){
+  .gradient-main.mx-4 .timer-panel{min-width:96px!important;padding-left:7px!important}
+  .gradient-main.mx-4 .game-period-strip #current-period{font-size:8px!important}
+}
+</style>
