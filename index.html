@@ -1107,22 +1107,13 @@ body {
         <i class="fa-solid fa-chevron-left text-lg"></i>  
     </button>  
 
-    <!-- PREMIUM STARLIGHT BRAND -->  
-    <div class="brand-wrap">  
-        <h1 class="brand-logo">  
-            <i class="fa-solid fa-star brand-star"></i>  
-            <span>STAR</span>  
-            <span class="brand-light">LIGHT</span>  
-        </h1>  
-        <div class="brand-subtitle"></div>  
-        <div class="brand-line"></div>  
+    <!-- BRAND IMAGE -->
+    <div class="brand-wrap">
+        <img class="brand-name-image" src="https://i.ibb.co.com/9mLsf8wg/file-000000002e248211a83fb6ef6616772f.png" alt="Game logo" loading="eager" decoding="async">
     </div>  
 
     <div class="header-audio-tools">
-        <button type="button" id="countdown-sound-toggle" class="countdown-sound-toggle header-countdown-sound-toggle" aria-label="Turn countdown sound off" aria-pressed="true" title="Sound on">🔊</button>
-        <button type="button" aria-label="Customer support">
-            <i class="fa-solid fa-headphones-simple"></i>
-        </button>
+        <button type="button" id="countdown-sound-toggle" class="countdown-sound-toggle header-countdown-sound-toggle" aria-label="Turn countdown sound off" aria-pressed="true" title="Sound on"><i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>Sound On</span></button>
     </div>
 </div>  
 
@@ -1165,23 +1156,26 @@ body {
     <p class="text-[10px] font-bold text-gray-400">5m</p>  
 </button>
 
-</div>  <div class="gradient-main mx-4 rounded-3xl p-4 shadow-xl relative overflow-hidden">  
-    <div class="flex justify-between items-center gap-3">  
-        <div class="z-10 min-w-0">  
-            <p id="display-mode-label" class="text-[10px] font-bold text-green-100 uppercase mb-1 tracking-widest">Win Go 30s</p>  
-            <p class="latest-results-label">Last 5 results</p>  
-            <div id="latest-results" class="latest-results" aria-label="Latest five results">  
-                <span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span>  
-            </div>
-            <div class="game-period-strip"><span class="period-caption">Period</span><span id="current-period">Loading...</span></div>
-        </div>  
-        <div class="text-right z-10 border-l border-white/20 pl-4 shrink-0 timer-panel">  
-            <p class="timer-heading">TIME REMAINING</p>  
-            <div class="timer-control-row">
-                <div class="font-mono text-3xl font-black text-white" id="timer-display"><span id="timer-min">00</span>:<span id="timer-sec">00</span></div>
-            </div>
-        </div>  
-    </div>  
+</div>  <div class="gradient-main mx-4 rounded-3xl p-4 shadow-xl relative overflow-hidden" id="wingo-countdown-card">
+    <div class="wingo-card-layout">
+      <div class="wingo-card-left">
+        <button type="button" class="how-to-play-btn" onclick="openWingoInfo()"><i class="fa-solid fa-book-open"></i><span>How to play</span></button>
+        <p id="display-mode-label" class="wingo-mode-title">WinGo 30sec</p>
+        <div class="latest-results-wrap">
+          <div class="latest-results-label">LAST 5 RESULTS</div>
+          <div id="latest-results" class="latest-results" aria-label="Last five results">
+            <span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span><span class="result-dot">-</span>
+          </div>
+        </div>
+      </div>
+      <div class="wingo-card-right">
+        <div class="timer-panel">
+          <p class="timer-heading">TIME REMAINING</p>
+          <div class="timer-control-row"><div class="font-mono text-3xl font-black text-white" id="timer-display"><span id="timer-min">00</span>:<span id="timer-sec">00</span></div></div>
+        </div>
+        <div class="game-period-strip"><span class="period-caption">Period</span><span id="current-period">Loading...</span></div>
+      </div>
+    </div>
 </div>  <div class="relative p-4 mt-2">  
     <div id="bet-lock-overlay" class="bet-lock-overlay">  
         <div id="lock-count-num" class="lock-count">5</div>  
@@ -1475,7 +1469,7 @@ let lastCountdownSoundRound = null;
 function updateCountdownSoundButton() {
     const button = document.getElementById('countdown-sound-toggle');
     if (!button) return;
-    button.textContent = countdownSoundEnabled ? '🔊' : '🔇';
+    button.innerHTML = (countdownSoundEnabled ? '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>Sound On</span>' : '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Sound Off</span>');
     button.setAttribute('aria-pressed', countdownSoundEnabled ? 'true' : 'false');
     button.setAttribute('aria-label', countdownSoundEnabled ? 'Turn countdown sound off' : 'Turn countdown sound on');
     button.title = countdownSoundEnabled ? 'Sound on' : 'Sound off';
@@ -1552,6 +1546,10 @@ function updateGameClock() {
     if (timeLeft <= 5 && timeLeft > 0 && lastCountdownSoundRound !== roundKey) {
         lastCountdownSoundRound = roundKey;
         playCountdownSound();
+    } else if (timeLeft > 5 && !countdownSound.paused) {
+        countdownSound.pause();
+        if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
+        countdownSoundPending = false;
     }
     const minNode = document.getElementById('timer-min');
     const secNode = document.getElementById('timer-sec');
@@ -1756,7 +1754,7 @@ function renderChart() {
         const total = recent.length;  
         const winner = counts.indexOf(Math.max(0, ...counts));  
         const missing = counts.map((count,n) => count === 0 ? n : null).filter(n => n !== null);  
-        stats.innerHTML = `<div><strong>Statistics (Last ${total} Periods)</strong></div><div class="mt-1">Winning number: <strong>${total ? winner : '-'}</strong> &nbsp; Missing: <strong>${missing.length ? missing.join(', ') : 'None'}</strong></div><div class="chart-stat-grid">${counts.map((count,n)=>`<div class="chart-stat-cell"><b>${n}</b><small>${count} times</small></div>`).join('')}</div>`;  
+        stats.innerHTML = `<div><strong>Statistics (Last ${total} Periods)</strong></div><div class="mt-1">Winning number: <strong>${total ? winner : '-'}</strong> &nbsp; Missing: <strong>${missing.length ? missing.join(', ') : 'None'}</strong></div><div class="chart-stat-grid">${counts.map((count,n)=>`<div class="chart-stat-cell"><b class="chart-stat-ball">${n}</b><small>${count} times</small></div>`).join('')}</div>`;  
     }  
     const container = document.getElementById('chart-list');  
     let html = '<canvas id="canvas-trend" style="position:absolute;top:0;left:0;pointer-events:none;z-index:1;"></canvas>';  
@@ -1765,9 +1763,12 @@ function renderChart() {
         html += `<div class="chart-row">  
             <div class="text-slate-400 font-mono text-[9px]">${h.period}</div>  
             <div></div>  
-            ${[0,1,2,3,4,5,6,7,8,9].map(n =>  
-                `<div><div class="num-circle ${n===parseInt(h.num)?'num-selected':''}" style="${n===parseInt(h.num)?'background:'+h.color[0]:''}">${n}</div></div>`  
-            ).join('')}  
+            ${[0,1,2,3,4,5,6,7,8,9].map(n => {
+                const selected = n === parseInt(h.num, 10);
+                const ballImages = Array.from(document.querySelectorAll('.number-image-btn img'));
+                const ballSrc = selected && ballImages[n] ? (ballImages[n].currentSrc || ballImages[n].src) : '';
+                return `<div><div class="num-circle ${selected ? 'num-selected chart-image-ball' : ''}" style="${selected ? '--ball-ring:'+h.color[0] : ''}">${selected && ballSrc ? `<img src="${ballSrc}" alt="${n}" loading="eager" decoding="async">` : n}</div></div>`;
+            }).join('')}  
             <div>  
                 <div class="w-4 h-4 rounded text-white flex items-center justify-center text-[9px] font-bold m-auto" style="background:${h.num>=5?'#f59e0b':'#0ea5e9'}">  
                     ${h.num>=5?'B':'S'}  
@@ -1820,7 +1821,7 @@ function switchMode(m) {
     );  
   
     document.getElementById('btn-'+m).classList.add('mode-btn-active');  
-    document.getElementById('display-mode-label').innerText = "Win Go "+m;  
+    document.getElementById('display-mode-label').textContent = 'WinGo ' + (String(m).match(/\\d+/)?.[0] || m) + (String(m).includes('s') ? 'sec' : '');  
     document.getElementById('pop-title').innerText = "Win Go "+m;  
   
     fetchExternalData();  
@@ -2637,6 +2638,79 @@ window.onload = () => {
 }
 </style>
 
+
+<style id="requested-image-background-game-name-chart-balls">
+/* Use the supplied background artwork in place of the gold panels. */
+.gradient-main.rounded-b-\[40px\],
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden{
+  background-image:linear-gradient(115deg,rgba(8,17,38,.38),rgba(8,17,38,.58)),url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  border-color:rgba(255,255,255,.22)!important;
+}
+.gradient-main.rounded-b-\[40px\]{
+  background-color:#142b52!important;
+}
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden{
+  background-color:#142b52!important;
+}
+.game-name-art{
+  display:block!important;
+  width:clamp(94px,29vw,145px)!important;
+  height:34px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));
+}
+#display-mode-label{
+  min-height:35px!important;
+  display:flex!important;
+  align-items:center!important;
+}
+#content-chart .num-circle.chart-image-ball{
+  width:min(25px,100%)!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  border:1px solid transparent!important;
+  background:transparent!important;
+  overflow:visible!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+#content-chart .num-circle.chart-image-ball img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+#content-chart .num-circle.chart-image-ball.num-selected{
+  border:2px solid var(--ball-ring,#142b52)!important;
+  border-radius:50%!important;
+  box-shadow:0 0 0 1px #fff,0 1px 4px #0003!important;
+}
+#content-chart .chart-stat-cell b.chart-stat-ball{
+  width:24px!important;
+  height:24px!important;
+  margin:0 auto 2px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#content-chart .chart-stat-cell b.chart-stat-ball img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  display:block!important;
+}
+@media(max-width:380px){
+  .game-name-art{width:clamp(88px,27vw,120px)!important;height:30px!important}
+  #content-chart .num-circle.chart-image-ball{width:min(20px,100%)!important}
+  #content-chart .chart-stat-cell b.chart-stat-ball{width:20px!important;height:20px!important}
+}
+</style>
+
 </body>  
 </html>
 
@@ -2835,4 +2909,176 @@ window.onload = () => {
   .gradient-main.mx-4 .timer-panel{min-width:96px!important;padding-left:7px!important}
   .gradient-main.mx-4 .game-period-strip #current-period{font-size:8px!important}
 }
+</style>
+
+<style id="requested-final-corrections">
+.brand-name-image{display:block;width:150px;height:42px;max-width:38vw;object-fit:contain;}
+#content-chart #chart-list .num-circle{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#fff!important;color:#64748b!important;font-weight:900!important;border:1px solid #cbd5e1!important;}
+#content-chart #chart-list .num-circle.num-selected{background:#fff!important;color:#17212b!important;border:2px solid var(--ball-ring,#d18a08)!important;}
+#content-chart .chart-stat-ball{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;color:#64748b!important;font-weight:900!important;}
+</style>
+
+<style id="last-five-and-chart-winning-ball-final">
+.latest-results-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:5px;position:relative;z-index:3}
+.latest-results-label{font-size:9px!important;font-weight:900!important;letter-spacing:.7px!important;color:#fff!important;line-height:1.2}
+.latest-results{display:flex!important;align-items:center!important;gap:4px!important;margin-top:0!important;flex-wrap:nowrap!important}
+.latest-results .result-dot{width:25px!important;height:25px!important;min-width:25px!important;flex:0 0 25px!important;border-radius:50%!important;overflow:hidden!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;background:transparent!important;border:0!important}
+.latest-results .result-dot img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+#content-chart #chart-list .num-circle:not(.chart-image-ball){background:#fff!important;color:#64748b!important;border:1px solid #cbd5e1!important}
+#content-chart #chart-list .num-circle.chart-image-ball{width:25px!important;height:25px!important;aspect-ratio:1/1!important;border:1px solid transparent!important;background:transparent!important;overflow:visible!important;padding:0!important}
+#content-chart #chart-list .num-circle.chart-image-ball img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+#content-chart #chart-list .num-circle.chart-image-ball.num-selected{border:2px solid var(--ball-ring,#142b52)!important;border-radius:50%!important;box-shadow:0 0 0 1px #fff,0 1px 4px #0003!important}
+@media(max-width:380px){.latest-results .result-dot{width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important}#content-chart #chart-list .num-circle.chart-image-ball{width:20px!important;height:20px!important}}
+</style>
+
+
+<div id="wingo-info-modal" class="wingo-info-modal" aria-hidden="true">
+  <div class="wingo-info-card" role="dialog" aria-modal="true" aria-labelledby="wingo-info-title">
+    <button type="button" class="wingo-info-close" onclick="closeWingoInfo()" aria-label="Close">&times;</button>
+    <h2 id="wingo-info-title">WinGo – Game Information</h2>
+    <p>প্রতিটি রাউন্ডে ০ থেকে ৯-এর মধ্যে একটি ফলাফল দেখানো হয়। টাইমার শেষ হওয়ার আগে রাউন্ডের সময় দেখে নিন।</p>
+    <p><strong>রঙের পরিচিতি:</strong> ১, ৩, ৭, ৯ সবুজ; ২, ৪, ৬, ৮ লাল; ০ লাল ও বেগুনি; ৫ সবুজ ও বেগুনি হিসেবে দেখানো হয়।</p>
+    <p><strong>নম্বর:</strong> ফলাফলে ০–৯-এর একটি নম্বর দেখা যায়। <strong>Big / Small:</strong> Big হলো ৫–৯ এবং Small হলো ০–৪।</p>
+    <p>Period ID ও Last 5 Results দিয়ে রাউন্ডের তথ্য দেখা যায়। ফলাফলের নির্ভুলতা বা অর্থ জয়ের নিশ্চয়তা ধরে নেবেন না; বাস্তব টাকা বা বাজি ব্যবহার করবেন না।</p>
+    <button type="button" class="wingo-info-ok" onclick="closeWingoInfo()">ঠিক আছে</button>
+  </div>
+</div>
+<style id="wingo-reference-yellow-layout">
+#wingo-countdown-card{
+  background:linear-gradient(120deg,#f4d52f 0%,#e9bd18 100%)!important;
+  border:0!important;border-radius:14px!important;box-shadow:none!important;
+  padding:14px 14px 16px!important;color:#fff!important;
+}
+#wingo-countdown-card:before{display:none!important}
+.wingo-card-layout{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:158px}
+.wingo-card-left{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.how-to-play-btn{width:min(100%,260px);min-height:42px;border:1.5px solid rgba(255,255,255,.65);border-radius:28px;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:800}
+.how-to-play-btn i{font-size:19px}
+.wingo-mode-title{margin:0!important;color:#fff!important;font-size:18px!important;line-height:1.2;font-weight:700!important;letter-spacing:.2px}
+.wingo-card-left .latest-results-wrap{margin:0!important;gap:6px!important}
+.wingo-card-left .latest-results-label{font-size:0!important;display:none!important}
+.wingo-card-left .latest-results{border:0!important;background:transparent!important;padding:0!important;margin:0!important;gap:7px!important}
+.wingo-card-left .latest-results .result-dot{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important}
+.wingo-card-right{width:43%;min-width:132px;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.wingo-card-right .timer-panel{min-width:0!important;width:100%;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:right}
+.wingo-card-right .timer-heading{font-size:15px!important;color:#fff!important;letter-spacing:.1px!important;text-transform:none!important;margin:0 0 9px!important}
+.wingo-card-right #timer-display{justify-content:flex-end!important;font-size:29px!important;gap:5px!important;color:#10213c!important;text-shadow:none!important}
+.wingo-card-right #timer-display span{min-width:34px!important;height:46px!important;border:0!important;border-radius:0!important;background:#fff!important;color:#10213c!important;box-shadow:none!important;font-size:29px!important}
+.wingo-card-right .game-period-strip{justify-content:flex-end!important;flex-wrap:wrap!important;margin:0!important;gap:5px!important}
+.wingo-card-right .game-period-strip .period-caption{display:none!important}
+.wingo-card-right .game-period-strip #current-period{max-width:100%!important;background:transparent!important;border:0!important;padding:0!important;color:#fff!important;font-size:17px!important;font-family:inherit!important;font-weight:800!important;letter-spacing:.2px!important;text-align:right!important}
+.wingo-info-modal{display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px}
+.wingo-info-modal.active{display:flex}
+.wingo-info-card{position:relative;width:min(100%,360px);background:#fff;border-radius:18px;padding:24px 20px 18px;color:#243247;box-shadow:0 15px 45px #0004}
+.wingo-info-card h2{font-size:18px;font-weight:900;margin:0 25px 14px 0;color:#9b7512}
+.wingo-info-card p{font-size:14px;line-height:1.6;margin:9px 0}
+.wingo-info-close{position:absolute;right:12px;top:7px;font-size:28px;color:#64748b}
+.wingo-info-ok{margin-top:12px;width:100%;padding:11px;border-radius:10px;background:#e8bd1c;color:#fff;font-weight:900}
+@media(max-width:380px){
+ .wingo-card-layout{gap:8px;min-height:140px}
+ .wingo-card-right{width:44%;min-width:118px}
+ .wingo-card-left{gap:10px}
+ .how-to-play-btn{min-height:36px;font-size:12px}
+ .wingo-mode-title{font-size:16px!important}
+ .wingo-card-left .latest-results .result-dot{width:33px!important;height:33px!important;min-width:33px!important;flex-basis:33px!important}
+ .wingo-card-right .timer-heading{font-size:12px!important}
+ .wingo-card-right #timer-display{font-size:23px!important;gap:3px!important}
+ .wingo-card-right #timer-display span{min-width:26px!important;height:37px!important;font-size:23px!important}
+ .wingo-card-right .game-period-strip #current-period{font-size:13px!important}
+}
+</style>
+<script>
+function openWingoInfo(){const el=document.getElementById('wingo-info-modal');if(el){el.classList.add('active');el.setAttribute('aria-hidden','false');}}
+function closeWingoInfo(){const el=document.getElementById('wingo-info-modal');if(el){el.classList.remove('active');el.setAttribute('aria-hidden','true');}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWingoInfo();});
+document.addEventListener('click',e=>{const el=document.getElementById('wingo-info-modal');if(el&&e.target===el)closeWingoInfo();});
+</script>
+
+
+<style id="final-image-theme-and-compact-controls">
+/* Keep the supplied artwork and its natural palette; no yellow/gold overlay. */
+.gradient-main,
+#wingo-countdown-card,
+.gradient-main.rounded-b-\[40px\],
+.gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden{
+  background-image:linear-gradient(115deg,rgba(7,17,38,.20),rgba(7,17,38,.36)),url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  background-color:#142b52!important;
+}
+#wingo-countdown-card{border:1px solid rgba(255,255,255,.22)!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(5,15,35,.22)!important}
+/* Sound control: compact premium image-like icon button. */
+.header-audio-tools{gap:6px!important}
+.countdown-sound-toggle.header-countdown-sound-toggle{
+  width:auto!important;min-width:88px!important;height:34px!important;padding:0 11px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  border:1px solid rgba(255,255,255,.58)!important;border-radius:22px!important;
+  color:#fff!important;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(8,22,48,.58))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 9px rgba(0,0,0,.22)!important;
+  font-size:11px!important;font-weight:900!important;letter-spacing:.2px!important;
+}
+.countdown-sound-toggle i{font-size:15px!important;filter:drop-shadow(0 1px 2px #0006)}
+.countdown-sound-toggle span{white-space:nowrap}
+.countdown-sound-toggle:active{transform:scale(.96)}
+/* Bring controls into proportion on narrow mobile screens. */
+.grid.grid-cols-4.gap-2.p-4{gap:7px!important;padding:12px!important}
+.grid.grid-cols-4.gap-2.p-4 .mode-btn{min-height:70px!important;padding:8px 4px!important;border-radius:14px!important}
+.grid.grid-cols-4.gap-2.p-4 .mode-btn i{font-size:19px!important;margin-bottom:3px!important}
+.grid.grid-cols-4.gap-2.p-4 .mode-btn p{line-height:1.15!important}
+#wingo-countdown-card{margin-left:12px!important;margin-right:12px!important;padding:12px!important}
+.wingo-card-layout{gap:9px!important;min-height:138px!important}
+.wingo-card-left{gap:9px!important}
+.how-to-play-btn{width:min(100%,220px)!important;min-height:36px!important;padding:5px 12px!important;font-size:12px!important;gap:8px!important}
+.how-to-play-btn i{font-size:15px!important}
+.wingo-mode-title{font-size:16px!important}
+.wingo-card-left .latest-results .result-dot{width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important}
+.wingo-card-right{width:44%!important;min-width:112px!important;gap:7px!important}
+.wingo-card-right .timer-heading{font-size:11px!important;margin-bottom:6px!important}
+.wingo-card-right #timer-display{font-size:23px!important;gap:3px!important}
+.wingo-card-right #timer-display span{min-width:27px!important;height:36px!important;font-size:23px!important}
+.wingo-card-right .game-period-strip #current-period{font-size:12px!important}
+.betting-area .bet-btn{min-height:44px!important;padding:10px 7px!important;font-size:13px!important;border-radius:13px!important}
+.number-image-btn{min-height:0!important;padding:2px!important}
+@media(max-width:380px){
+ .countdown-sound-toggle.header-countdown-sound-toggle{min-width:78px!important;height:31px!important;padding:0 8px!important;font-size:10px!important}
+ #wingo-countdown-card{margin-left:9px!important;margin-right:9px!important;padding:10px!important}
+ .wingo-card-layout{gap:6px!important;min-height:126px!important}
+ .wingo-card-right{min-width:103px!important}
+ .wingo-card-left .latest-results .result-dot{width:29px!important;height:29px!important;min-width:29px!important;flex-basis:29px!important}
+ .wingo-card-right #timer-display{font-size:20px!important}
+ .wingo-card-right #timer-display span{min-width:23px!important;height:32px!important;font-size:20px!important}
+ .wingo-card-right .game-period-strip #current-period{font-size:10px!important}
+}
+</style>
+
+<style id="restore-original-image-colors-final">
+/* Restore the supplied image at full natural brightness; remove every yellow/black tint from the timer card. */
+#wingo-countdown-card,
+.gradient-main.mx-4#wingo-countdown-card,
+#wingo-countdown-card.gradient-main {
+  background-color:transparent!important;
+  background-image:url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  filter:none!important;
+  opacity:1!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#wingo-countdown-card:before,
+#wingo-countdown-card:after {display:none!important;content:none!important}
+#wingo-countdown-card .wingo-card-layout,
+#wingo-countdown-card .wingo-card-left,
+#wingo-countdown-card .wingo-card-right,
+#wingo-countdown-card .timer-panel {opacity:1!important;filter:none!important}
+#wingo-countdown-card .how-to-play-btn {
+  color:#fff!important;background:rgba(10,20,35,.18)!important;
+  border:1.5px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.12)!important;
+}
+#wingo-countdown-card .wingo-mode-title,
+#wingo-countdown-card .timer-heading,
+#wingo-countdown-card .game-period-strip #current-period {color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)!important}
+.wingo-info-card h2{color:#243247!important}
+.wingo-info-ok{background:#243247!important;color:#fff!important}
 </style>
