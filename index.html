@@ -1102,6 +1102,36 @@ body {
 .latest-results .result-dot img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:380px){.timer-control-row{gap:4px}.countdown-sound-toggle{width:24px;height:24px;min-width:24px;font-size:11px}.latest-results .result-dot{width:22px;height:22px;min-width:22px;flex-basis:22px}}
 </style>
+
+<style id="win-go-vertical-ball-drop-final">
+/* Five balls visibly travel from the top edge to the bottom edge during the final 5 seconds. */
+.gradient-main.mx-4 #latest-results.result-rolling {
+  height:36px!important; min-height:36px!important; overflow:hidden!important;
+  align-items:center!important; position:relative!important;
+}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot.falling-ball {
+  position:relative!important; top:0!important; opacity:0;
+  animation:winGoVerticalBallDrop .54s cubic-bezier(.28,.72,.38,1) infinite!important;
+  will-change:transform,opacity!important;
+}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot:nth-child(2) {animation-delay:.07s!important}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot:nth-child(3) {animation-delay:.14s!important}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot:nth-child(4) {animation-delay:.21s!important}
+.gradient-main.mx-4 #latest-results.result-rolling .result-dot:nth-child(5) {animation-delay:.28s!important}
+@keyframes winGoVerticalBallDrop {
+  0% { transform:translateY(-42px) rotate(-150deg) scale(.78); opacity:0; }
+  18% { opacity:1; }
+  72% { opacity:1; }
+  100% { transform:translateY(42px) rotate(210deg) scale(1.04); opacity:0; }
+}
+.gradient-main.mx-4 #latest-results.result-revealed .result-dot {
+  animation:winGoBallReveal .32s ease-out both!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .gradient-main.mx-4 #latest-results.result-rolling .result-dot.falling-ball {animation:none!important;opacity:1!important}
+}
+</style>
+
 </head>  <body class="pb-24">  <div id="toast-msg">successfully!</div>  <div class="gradient-main p-5 rounded-b-[40px] shadow-lg">  
     <div class="flex justify-between items-center mb-6 text-white px-2">  <button onclick="window.history.back()">  
         <i class="fa-solid fa-chevron-left text-lg"></i>  
@@ -1219,15 +1249,15 @@ body {
 
 </div>  <div class="px-4 mt-2">  
     <div class="bg-slate-200 rounded-t-2xl flex p-1">  
-        <button onclick="switchTab('records')" id="tab-records" class="flex-1 p-3 text-center font-bold">Game history</button>  
-        <button onclick="switchTab('chart')" id="tab-chart" class="flex-1 p-3 text-center font-bold tab-active">Chart</button>  
+        <button onclick="switchTab('records')" id="tab-records" class="flex-1 p-3 text-center font-bold tab-active">Game history</button>  
+        <button onclick="switchTab('chart')" id="tab-chart" class="flex-1 p-3 text-center font-bold">Chart</button>  
         <button onclick="switchTab('my')" id="tab-my" class="flex-1 p-3 text-center font-bold">My History</button>  
-    </div>  <div id="content-chart" class="bg-white p-2 min-h-[350px] shadow-inner relative overflow-x-auto">  
+    </div>  <div id="content-chart" class="hidden bg-white p-2 min-h-[350px] shadow-inner relative overflow-x-auto">  
     <div id="chart-statistics" class="chart-statistics"></div>  
     <div id="chart-list" class="relative"></div>  
 </div>  
 
-<div id="content-records" class="hidden bg-white min-h-[350px]">  
+<div id="content-records" class="bg-white min-h-[350px]">  
     <table class="w-full text-center">  
         <thead>  
             <tr class="text-xs text-gray-500 border-b">  
@@ -1407,15 +1437,9 @@ body {
 #res-card-node.loss-mode .result-close{background:rgba(51,65,85,.35)!important;}
 
 </style>  <script>  
-function openStarLightPage(page) {  
-    try {  
-        if (window.parent && window.parent !== window && typeof window.parent.nav === 'function') {  
-            window.parent.nav(page);  
-            return;  
-        }  
-    } catch (e) { console.warn('Parent navigation unavailable:', e); }  
-    // This game is normally launched inside StarLight's game frame. Do not guess a route when standalone.  
-    alert('Please open this game from the StarLight app to access ' + (page === 'deposit' ? 'Deposit' : 'Withdraw') + '.');  
+function openStarLightPage(page) {
+    const action = page === 'deposit' ? 'ডিপোজিট' : 'উইথড্র';
+    alert('ডিপোজিট বা উইথড্র করতে StarLight ওয়েবসাইটে গিয়ে ' + action + ' করুন।');
 }  
   
 // FIREBASE CONFIG  
@@ -1460,7 +1484,9 @@ const modeSeconds = {'30s':30,'1m':60,'3m':180,'5m':300};
 const countdownSound = new Audio('https://videotourl.com/videos/1796181184422-60c6b4d2-7c4f-4efb-9497-fd815d4ab592.mp4');
 countdownSound.preload = 'auto';
 countdownSound.volume = 1;
+countdownSound.loop = true;
 countdownSound.playsInline = true;
+let countdownSoundStopTimer = null;
 let countdownSoundEnabled = true;
 let countdownSoundUnlocked = false;
 let countdownSoundPending = false;
@@ -1482,8 +1508,9 @@ function playCountdownSound() {
         return;
     }
     try {
+        clearTimeout(countdownSoundStopTimer);
         countdownSound.pause();
-        // Setting currentTime before media metadata loads can throw on some phones.
+        // Loop short source clips so the countdown audio lasts for the full five seconds.
         if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
         const playback = countdownSound.play();
         if (playback && typeof playback.catch === 'function') {
@@ -1492,6 +1519,10 @@ function playCountdownSound() {
                 console.warn('Countdown sound could not play:', error);
             });
         }
+        countdownSoundStopTimer = setTimeout(() => {
+            countdownSound.pause();
+            if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
+        }, 5000);
     } catch (error) {
         countdownSoundPending = true;
         console.warn('Countdown sound could not play:', error);
@@ -1531,6 +1562,7 @@ function toggleCountdownSound() {
     countdownSoundEnabled = !countdownSoundEnabled;
     if (!countdownSoundEnabled) {
         countdownSoundPending = false;
+        clearTimeout(countdownSoundStopTimer);
         countdownSound.pause();
     } else if (!countdownSoundUnlocked) {
         unlockCountdownSound();
@@ -1546,15 +1578,44 @@ function updateGameClock() {
     if (timeLeft <= 5 && timeLeft > 0 && lastCountdownSoundRound !== roundKey) {
         lastCountdownSoundRound = roundKey;
         playCountdownSound();
-    } else if (timeLeft > 5 && !countdownSound.paused) {
-        countdownSound.pause();
-        if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
-        countdownSoundPending = false;
+    }
+    if (timeLeft <= 5 && timeLeft > 0) {
+        startLatestResultsRoll();
+    } else if (timeLeft > 5) {
+        // The countdown has crossed 00:00. Reveal only after the API supplies
+        // the newly settled period; never reveal the previous round's result.
+        if (__resultRollActive) {
+            // The five-second drop animation ends exactly at the round boundary.
+            // Keep the five rolling balls hidden from the old result until the
+            // API returns the newly settled round, then reveal all five results.
+            __resultRollBoundaryReached = true;
+            clearInterval(__resultRollInterval);
+            __resultRollInterval = null;
+            const resultBox = document.getElementById('latest-results');
+            if (resultBox) resultBox.classList.remove('result-rolling');
+        }
+        if (!countdownSound.paused) {
+            clearTimeout(countdownSoundStopTimer);
+            countdownSound.pause();
+            if (countdownSound.readyState > 0) countdownSound.currentTime = 0;
+            countdownSoundPending = false;
+        }
     }
     const minNode = document.getElementById('timer-min');
     const secNode = document.getElementById('timer-sec');
     if (minNode) minNode.textContent = String(Math.floor(timeLeft / 60)).padStart(2,'0');
     if (secNode) secNode.textContent = String(timeLeft % 60).padStart(2,'0');
+    const timerDisplay = document.getElementById('timer-display');
+    if (timerDisplay) {
+        timerDisplay.classList.toggle('timer-urgent', timeLeft <= 5 && timeLeft > 0);
+        const timerText = (minNode ? minNode.textContent : '00') + ':' + (secNode ? secNode.textContent : '00');
+        if (timerDisplay.dataset.lastTimerText !== timerText) {
+            timerDisplay.dataset.lastTimerText = timerText;
+            timerDisplay.classList.remove('timer-tick');
+            void timerDisplay.offsetWidth;
+            timerDisplay.classList.add('timer-tick');
+        }
+    }
     const lock = document.getElementById('bet-lock-overlay');
     if (lock) {
         if (timeLeft <= 5) {
@@ -1614,66 +1675,88 @@ async function fetchExternalData() {
 let __lastRenderedResultPeriod = null;
 let __resultRollInterval = null;
 let __resultRollTimeout = null;
+let __resultRollActive = false;
+let __resultRollBoundaryReached = false;
+let __resultRollPendingPeriod = null;
 
-function renderLatestResults() {
+function getResultBallImages() {
+    return Array.from(document.querySelectorAll('.number-image-btn img')).map(img => img.currentSrc || img.src);
+}
+function makeLatestResultBall(item, imageSources, index) {
+    const n = Number(item.num);
+    const image = imageSources[n];
+    const color = item.color && item.color[0] ? item.color[0] : '#b88a3b';
+    return image
+        ? `<span class="result-dot" title="Round ${index + 1}: ${n}"><img src="${image}" alt="${n}" loading="eager" decoding="async"></span>`
+        : `<span class="result-dot" title="Round ${index + 1}: ${n}" style="color:${color}">${n}</span>`;
+}
+function stopLatestResultsRoll() {
+    clearInterval(__resultRollInterval);
+    __resultRollInterval = null;
+    __resultRollActive = false;
+    __resultRollBoundaryReached = false;
+    __resultRollPendingPeriod = null;
     const box = document.getElementById('latest-results');
-    if (!box) return;
-    const imageSources = Array.from(document.querySelectorAll('.number-image-btn img')).map(img => img.currentSrc || img.src);
-    const results = historyData.slice(0, 5);
-    if (!results.length) {
-        box.innerHTML = '<span class="result-dot">-</span>'.repeat(5);
-        return;
-    }
-
-    const latestPeriod = String(results[0].period || '');
-    const makeBall = (item, index) => {
-        const n = Number(item.num);
-        const image = imageSources[n];
-        const color = item.color && item.color[0] ? item.color[0] : '#b88a3b';
-        return image
-            ? `<span class="result-dot" title="${n}"><img src="${image}" alt="${n}" loading="eager" decoding="async"></span>`
-            : `<span class="result-dot" title="${n}" style="color:${color}">${n}</span>`;
-    };
-
-    // Initial page load is static. Only a newly arrived period triggers the rolling-ball reveal.
-    if (__lastRenderedResultPeriod === null) {
-        __lastRenderedResultPeriod = latestPeriod;
-        box.innerHTML = results.map(makeBall).join('');
-        return;
-    }
-    if (latestPeriod === __lastRenderedResultPeriod) return;
-    __lastRenderedResultPeriod = latestPeriod;
-
+    if (box) box.classList.remove('result-rolling');
+}
+function startLatestResultsRoll() {
+    const box = document.getElementById('latest-results');
+    if (!box || __resultRollActive) return;
+    const imageSources = getResultBallImages();
+    if (imageSources.length < 10) return;
+    __resultRollActive = true;
+    __resultRollBoundaryReached = false;
+    __resultRollPendingPeriod = null;
     clearInterval(__resultRollInterval);
     clearTimeout(__resultRollTimeout);
+    box.classList.remove('result-revealed');
     box.classList.add('result-rolling');
-    let tick = 0;
-    const slots = Math.max(5, results.length);
-    const renderRandomBalls = () => {
-        box.innerHTML = Array.from({length: slots}, (_, i) => {
-            const n = Math.floor(Math.random() * 10);
-            const image = imageSources[n];
-            return image
-                ? `<span class="result-dot rolling-ball"><img src="${image}" alt="${n}" loading="eager"></span>`
-                : `<span class="result-dot rolling-ball">${n}</span>`;
+    const paint = () => {
+        // Five independent vertical reels, matching the reference video.
+        // Each reel shows a stack of balls moving down through a fixed window.
+        box.innerHTML = Array.from({length:5}, (_, i) => {
+            const nums = Array.from({length:5}, () => Math.floor(Math.random() * 10));
+            const stack = nums.map(n =>
+                `<span class="result-reel-ball"><img src="${imageSources[n]}" alt="${n}" loading="eager" decoding="async"></span>`
+            ).join('');
+            return `<span class="result-reel-window" style="animation-delay:${i * 45}ms"><span class="result-reel-strip">${stack}</span></span>`;
         }).join('');
     };
-    renderRandomBalls();
-    __resultRollInterval = setInterval(() => {
-        tick++;
-        renderRandomBalls();
-        if (tick >= 18) {
-            clearInterval(__resultRollInterval);
-            __resultRollInterval = null;
-            box.innerHTML = results.map(makeBall).join('');
-            box.classList.remove('result-rolling');
-            box.classList.add('result-revealed');
-            __resultRollTimeout = setTimeout(() => box.classList.remove('result-revealed'), 550);
-        }
-    }, 75);
-}  
-  
-  
+    paint();
+    // Keep all five reels rolling downward for the complete final 5 seconds.
+    __resultRollInterval = setInterval(paint, 620);
+}
+function renderLatestResults(forceReveal = false) {
+    const box = document.getElementById('latest-results');
+    if (!box) return;
+    const imageSources = getResultBallImages();
+    const results = historyData.slice(0, 5);
+    if (!results.length) {
+        if (!__resultRollActive) box.innerHTML = '<span class="result-dot">-</span>'.repeat(5);
+        return;
+    }
+    const latestPeriod = String(results[0].period || '');
+    const isNewRound = __lastRenderedResultPeriod !== null && latestPeriod !== __lastRenderedResultPeriod;
+    if (__lastRenderedResultPeriod === null) {
+        __lastRenderedResultPeriod = latestPeriod;
+        box.innerHTML = results.map((item, i) => makeLatestResultBall(item, imageSources, i)).join('');
+        return;
+    }
+    if (__resultRollActive && isNewRound && !__resultRollBoundaryReached) {
+        // API result arrived a little early: hold it until the countdown reaches 00:00.
+        __resultRollPendingPeriod = latestPeriod;
+        return;
+    }
+    if (__resultRollActive && !__resultRollBoundaryReached) return;
+    if (!isNewRound && !forceReveal) return;
+    if (!isNewRound && __resultRollActive) return;
+    if (isNewRound) __lastRenderedResultPeriod = latestPeriod;
+    stopLatestResultsRoll();
+    box.innerHTML = results.map((item, i) => makeLatestResultBall(item, imageSources, i)).join('');
+    box.classList.add('result-revealed');
+    clearTimeout(__resultRollTimeout);
+    __resultRollTimeout = setTimeout(() => box.classList.remove('result-revealed'), 700);
+}
 function getWinningColors(n) {  
     n = parseInt(n);  
     if (n===0) return ['#ef4444','#8b5cf6'];  
@@ -2175,7 +2258,28 @@ function useRandomResult() {
     openBet(String(number), color);  
 }  
   
+function resetBetControlsToDefault() {
+    baseAmount = 1;
+    multiplier = 1;
+    qty = 1;
+    const qtyInput = document.getElementById('qty-input');
+    if (qtyInput) qtyInput.value = '1';
+    document.querySelectorAll('#quick-bet-controls .quick-mult').forEach(button => {
+        button.classList.toggle('active', Number(button.textContent.replace('X','')) === 1);
+    });
+    document.querySelectorAll('#bet-popup .btn-val').forEach(button => {
+        const isUnitOne = button.classList.contains('mult-btn')
+            ? Number(button.textContent.replace('X','')) === 1
+            : Number(button.textContent.trim()) === 1;
+        button.classList.toggle('active', isUnitOne);
+    });
+    updatePopupTotal();
+}
+
 function openBet(pick,color) {  
+    // Remove the browser's sticky tap/focus highlight from the previously tapped bet button.
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    resetBetControlsToDefault();
     tempBetPick = pick;  
     document.getElementById('pop-header').style.backgroundColor = color;  
     document.getElementById('pop-confirm-btn').style.backgroundColor = color;  
@@ -2315,6 +2419,7 @@ window.onload = () => {
         loadMyHistory();  
     }  
   
+    switchTab('records');
     fetchExternalData();
     loadHistoryPage(1);
     updateGameClock();
@@ -2643,7 +2748,7 @@ window.onload = () => {
 /* Use the supplied background artwork in place of the gold panels. */
 .gradient-main.rounded-b-\[40px\],
 .gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden{
-  background-image:linear-gradient(115deg,rgba(8,17,38,.38),rgba(8,17,38,.58)),url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-image:linear-gradient(115deg,rgba(8,17,38,.38),rgba(8,17,38,.58)),url("https://iili.io/oILrxTJ.jpg")!important;
   background-size:cover!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;
@@ -2708,6 +2813,54 @@ window.onload = () => {
   .game-name-art{width:clamp(88px,27vw,120px)!important;height:30px!important}
   #content-chart .num-circle.chart-image-ball{width:min(20px,100%)!important}
   #content-chart .chart-stat-cell b.chart-stat-ball{width:20px!important;height:20px!important}
+}
+</style>
+
+
+<style id="fresh-last-five-draw-and-dark-counter">
+/* Video-style five-result reel: all five balls roll together, then show the real API results. */
+#latest-results.result-rolling .result-dot{
+  animation:stFiveBallSpin .34s linear infinite!important;
+  transform-origin:50% 50%;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+#latest-results.result-rolling .result-dot:nth-child(2){animation-duration:.29s!important}
+#latest-results.result-rolling .result-dot:nth-child(3){animation-duration:.25s!important}
+#latest-results.result-rolling .result-dot:nth-child(4){animation-duration:.31s!important}
+#latest-results.result-rolling .result-dot:nth-child(5){animation-duration:.27s!important}
+#latest-results.result-revealed .result-dot{animation:stFiveBallStop .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stFiveBallSpin{
+  0%{transform:translateY(-5px) rotate(-180deg) scale(.88);filter:brightness(.8)}
+  50%{transform:translateY(5px) rotate(0deg) scale(1.08);filter:brightness(1.15)}
+  100%{transform:translateY(-5px) rotate(180deg) scale(.88);filter:brightness(.9)}
+}
+@keyframes stFiveBallStop{
+  0%{transform:translateY(-9px) scale(.72);opacity:.5}
+  70%{transform:translateY(2px) scale(1.12);opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+/* Dark counter backing: keep white digits clearly visible on the supplied game background. */
+#wingo-countdown-card .wingo-card-right .timer-panel{
+  background:linear-gradient(145deg,rgba(7,10,18,.88),rgba(18,12,24,.94))!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:11px!important;
+  padding:8px 9px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.28)!important;
+}
+#wingo-countdown-card .wingo-card-right .timer-heading{
+  color:#ffd8e4!important;
+  text-shadow:0 1px 2px #000!important;
+}
+#wingo-countdown-card .wingo-card-right #timer-display span{
+  background:linear-gradient(180deg,#fff 0%,#eee9ef 100%)!important;
+  color:#17101a!important;
+  border:1px solid #d9cbd5!important;
+  border-radius:5px!important;
+  box-shadow:0 2px 5px rgba(0,0,0,.35)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #latest-results.result-rolling .result-dot,
+  #latest-results.result-revealed .result-dot{animation:none!important}
 }
 </style>
 
@@ -3001,7 +3154,7 @@ document.addEventListener('click',e=>{const el=document.getElementById('wingo-in
 #wingo-countdown-card,
 .gradient-main.rounded-b-\[40px\],
 .gradient-main.mx-4.rounded-3xl.p-4.shadow-xl.relative.overflow-hidden{
-  background-image:linear-gradient(115deg,rgba(7,17,38,.20),rgba(7,17,38,.36)),url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-image:linear-gradient(115deg,rgba(7,17,38,.20),rgba(7,17,38,.36)),url("https://iili.io/oILrxTJ.jpg")!important;
   background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
   background-color:#142b52!important;
 }
@@ -3056,7 +3209,7 @@ document.addEventListener('click',e=>{const el=document.getElementById('wingo-in
 .gradient-main.mx-4#wingo-countdown-card,
 #wingo-countdown-card.gradient-main {
   background-color:transparent!important;
-  background-image:url("https://files.catbox.moe/7me0mb.jpg")!important;
+  background-image:url("https://iili.io/oILrxTJ.jpg")!important;
   background-size:cover!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;
@@ -3081,4 +3234,158 @@ document.addEventListener('click',e=>{const el=document.getElementById('wingo-in
 #wingo-countdown-card .game-period-strip #current-period {color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)!important}
 .wingo-info-card h2{color:#243247!important}
 .wingo-info-ok{background:#243247!important;color:#fff!important}
+</style>
+
+<style id="video-match-five-reels-original-colors">
+/* Five-column vertical ball reels: the balls enter from the top and travel downward. */
+#latest-results.result-rolling{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:5px!important;overflow:hidden!important;height:34px!important;
+}
+#latest-results .result-reel-window{
+  display:block!important;position:relative!important;overflow:hidden!important;
+  width:27px!important;min-width:27px!important;height:32px!important;
+  border-radius:50%!important;background:transparent!important;
+}
+#latest-results .result-reel-strip{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  width:100%!important;animation:stVideoReelDrop .48s linear infinite!important;
+  will-change:transform;
+}
+#latest-results .result-reel-ball{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:27px!important;height:32px!important;flex:0 0 32px!important;
+}
+#latest-results .result-reel-ball img{
+  display:block!important;width:27px!important;height:27px!important;
+  object-fit:contain!important;filter:none!important;opacity:1!important;
+}
+@keyframes stVideoReelDrop{
+  0%{transform:translateY(-128px)}
+  100%{transform:translateY(0)}
+}
+/* Show supplied site/game images in their original colors; no deep/dark tint. */
+.number-image-btn img,
+.latest-results .result-dot img,
+#latest-results .result-reel-ball img,
+img.site-image,img.game-image{
+  filter:none!important;opacity:1!important;mix-blend-mode:normal!important;
+  -webkit-filter:none!important;
+}
+#latest-results.result-revealed .result-dot img{filter:none!important;opacity:1!important}
+@media(max-width:380px){
+  #latest-results.result-rolling{gap:3px!important;height:30px!important}
+  #latest-results .result-reel-window{width:23px!important;min-width:23px!important;height:29px!important}
+  #latest-results .result-reel-ball{width:23px!important;height:29px!important;flex-basis:29px!important}
+  #latest-results .result-reel-ball img{width:23px!important;height:23px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #latest-results .result-reel-strip{animation:none!important}
+}
+</style>
+
+
+<style id="video-exact-countdown-display">
+/* Match the supplied reference: black strip, white digit tiles, red final-five warning. */
+#timer-display{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:4px!important;padding:5px 7px!important;border-radius:4px!important;
+  background:#080808!important;color:#111!important;
+  font-family:Arial,Helvetica,sans-serif!important;font-variant-numeric:tabular-nums!important;
+  text-shadow:none!important;min-height:46px!important;
+}
+#timer-display span{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:29px!important;width:29px!important;height:39px!important;
+  padding:0!important;border:0!important;border-radius:7px!important;
+  background:#fff!important;color:#111!important;
+  box-shadow:none!important;font-size:27px!important;font-weight:900!important;
+  line-height:1!important;text-shadow:none!important;
+  transition:background-color .12s ease,color .12s ease,transform .12s ease!important;
+}
+#timer-display.timer-urgent span{
+  background:#f32960!important;color:#fff!important;
+  animation:timer-red-blink .72s steps(2,end) infinite!important;
+}
+#timer-display.timer-tick span{animation:timer-digit-drop .22s ease-out!important}
+#timer-display.timer-urgent.timer-tick span{animation:timer-red-blink .72s steps(2,end) infinite,timer-digit-drop .22s ease-out!important}
+@keyframes timer-red-blink{
+  0%,100%{background:#f32960;color:#fff}
+  50%{background:#b91442;color:#fff}
+}
+@keyframes timer-digit-drop{
+  0%{transform:translateY(-5px);opacity:.45}
+  100%{transform:translateY(0);opacity:1}
+}
+@media(max-width:380px){
+ #timer-display{gap:3px!important;padding:4px 5px!important;min-height:40px!important}
+ #timer-display span{min-width:25px!important;width:25px!important;height:33px!important;font-size:23px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #timer-display.timer-urgent span,#timer-display.timer-tick span{animation:none!important}
+}
+</style>
+</body>
+</html>
+
+<style id="bet-button-no-sticky-selection">
+.betting-area .bet-btn:focus,.betting-area .bet-btn:focus-visible{outline:none!important;box-shadow:none!important;filter:none!important}
+
+/* Requested only: enlarge the live period number and keep its full value fitted. */
+#wingo-countdown-card .wingo-card-right .game-period-strip #current-period{
+  font-size:15px!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  letter-spacing:.35px!important;
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:380px){
+  #wingo-countdown-card .wingo-card-right .game-period-strip #current-period{
+    font-size:13px!important;
+    letter-spacing:.15px!important;
+  }
+}
+
+/* Requested only: shrink the wide black timer backing to the digits' width. */
+#wingo-countdown-card .wingo-card-right #timer-display{
+  display:inline-flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  padding:4px 5px!important;
+  min-height:0!important;
+  gap:3px!important;
+  border-radius:5px!important;
+}
+#wingo-countdown-card .wingo-card-right .timer-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-end!important;
+}
+/* Final period fit: compact single-line value without clipping. */
+#wingo-countdown-card .wingo-card-right .game-period-strip{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+  min-width:0!important;
+  gap:2px!important;
+}
+#wingo-countdown-card .wingo-card-right .game-period-strip #current-period{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  font-size:15px!important;
+  line-height:1.15!important;
+  letter-spacing:0!important;
+  flex-shrink:1!important;
+  padding:0!important;
+}
 </style>
